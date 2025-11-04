@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Products - Fortify</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+    <h1>Our Products</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="deposit.html">Deposit</a>
+        <a href="projects.html">Projects</a>
+        <a href="withdraw.html">Withdraw</a>
+        <a href="referrer.html">Referrer</a>
+    </nav>
+</header>
+<main>
+    <p>Fortify offers multiple investment projects. See the Projects page to invest with your deposited funds.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,151 @@
+// ========================
+// LocalStorage Helpers
+// ========================
+function saveUserDeposit(user) {
+    let deposits = JSON.parse(localStorage.getItem('deposits') || '[]');
+    deposits.push(user);
+    localStorage.setItem('deposits', JSON.stringify(deposits));
+}
+
+function getUserDeposits() {
+    return JSON.parse(localStorage.getItem('deposits') || '[]');
+}
+
+function saveReferrerCommission(referrer, first, second) {
+    let commissions = JSON.parse(localStorage.getItem('commissions') || '{}');
+    if (!commissions[referrer]) {
+        commissions[referrer] = {first:0, second:0};
+    }
+    commissions[referrer].first += first;
+    commissions[referrer].second += second;
+    localStorage.setItem('commissions', JSON.stringify(commissions));
+}
+
+function getReferrerCommissions() {
+    return JSON.parse(localStorage.getItem('commissions') || '{}');
+}
+
+// ========================
+// Deposit Page Logic
+// ========================
+const depositForm = document.getElementById('depositForm');
+if(depositForm){
+    depositForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        const name = document.getElementById('name').value;
+        const amount = parseFloat(document.getElementById('amount').value);
+        const account = document.getElementById('account').value;
+        const senderName = document.getElementById('senderName').value;
+        const senderBank = document.getElementById('senderBank').value;
+        const senderAccount = document.getElementById('senderAccount').value;
+        const referrer = document.getElementById('referrer').value.trim();
+
+        if(amount <= 0) { alert('Deposit must be greater than 0'); return; }
+
+        // Save deposit with referrer info
+        saveUserDeposit({name, amount, account, senderName, senderBank, senderAccount, referrer, balance: amount});
+
+        document.getElementById('depositMessage').innerText = 
+            `✅ Deposit of ₦${amount} successful for ${name}. Admin verification required.`;
+
+        depositForm.reset();
+    });
+}
+
+// ========================
+// Projects Page Logic
+// ========================
+const projectsData = [
+    {name:'Startup Plan', min:3500, daily:1500, total:1500*90},
+    {name:'Growth Plan', min:5000, daily:2600, total:2600*90},
+    {name:'Premium Plan', min:10000, daily:3500, total:3500*90},
+    {name:'Elite Plan', min:20000, daily:4500, total:4500*90},
+    {name:'VIP Plan', min:30000, daily:5500, total:5500*90},
+    {name:'Ultimate Plan', min:50000, daily:10000, total:10000*90}
+];
+
+const projectTable = document.getElementById('projectTable');
+if(projectTable){
+    // Populate project table
+    projectsData.forEach((proj, idx)=>{
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${proj.name}</td>
+            <td>₦${proj.min}</td>
+            <td>₦${proj.daily}</td>
+            <td>₦${proj.total}</td>
+            <td><button onclick="buyProject(${idx})">Buy</button></td>
+        `;
+        projectTable.appendChild(row);
+    });
+}
+
+function buyProject(idx){
+    const deposits = getUserDeposits();
+    if(deposits.length === 0){ alert('You have no deposit.'); return; }
+
+    const proj = projectsData[idx];
+    const user = deposits[deposits.length-1]; // last depositor
+
+    if(user.balance < proj.min){
+        alert(`Insufficient balance for ${proj.name}. Minimum: ₦${proj.min}`);
+        return;
+    }
+
+    user.balance -= proj.min;
+    localStorage.setItem('deposits', JSON.stringify(deposits));
+
+    // Auto-credit referrers
+    if(user.referrer){
+        // First level
+        saveReferrerCommission(user.referrer, proj.min*0.25, 0);
+
+        // Second level: check if first-level has a referrer
+        const depositsAll = getUserDeposits();
+        const firstRef = depositsAll.find(d=>d.name === user.referrer);
+        if(firstRef && firstRef.referrer){
+            saveReferrerCommission(firstRef.referrer, 0, proj.min*0.05);
+        }
+    }
+
+    alert(`✅ ${proj.name} purchased successfully! First and second-level referrers auto-credited.`);
+}
+
+// ========================
+// Withdraw Page Logic
+// ========================
+const withdrawForm = document.getElementById('withdrawForm');
+if(withdrawForm){
+    withdrawForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        const name = document.getElementById('withdrawName').value;
+        const amount = parseFloat(document.getElementById('withdrawAmount').value);
+        const account = document.getElementById('withdrawAccount').value;
+
+        if(amount <=0) { alert('Enter a valid amount'); return; }
+
+        const fee = amount*0.1;
+        const finalAmount = amount - fee;
+
+        document.getElementById('withdrawMessage').innerText = 
+            `✅ Withdrawal request successful. ₦${finalAmount} will be transferred to ${account} (10% fee deducted: ₦${fee}).`;
+
+        withdrawForm.reset();
+    });
+}
+
+// ========================
+// Referrer Page Logic
+// ========================
+const referrerTable = document.getElementById('referrerTable');
+if(referrerTable){
+    const commissions = getReferrerCommissions();
+    for(const ref in commissions){
+        const row = document.createElement('tr');
+        const first = commissions[ref].first;
+        const second = commissions[ref].second;
+        const total = first + second;
+        row.innerHTML = `<td>${ref}</td><td>₦${first}</td><td>₦${second}</td><td>₦${total}</td>`;
+        referrerTable.appendChild(row);
+    }
+}

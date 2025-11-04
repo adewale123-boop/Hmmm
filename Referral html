@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Referrer - Fortify</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+    <h1>Referrer Dashboard</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="deposit.html">Deposit</a>
+        <a href="product.html">Product</a>
+        <a href="projects.html">Projects</a>
+        <a href="withdraw.html">Withdraw</a>
+    </nav>
+</header>
+<main>
+    <h2>Your Earned Commissions</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Referrer Username</th>
+                <th>First Level Commission (25%)</th>
+                <th>Second Level Commission (5%)</th>
+                <th>Total Earned</th>
+            </tr>
+        </thead>
+        <tbody id="referrerTable">
+            <!-- JS populates this dynamically -->
+        </tbody>
+    </table>
+</main>
+<script src="js/script.js"></script>
+</body>
+</html>

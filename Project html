@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects - Fortify</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+    <h1>Investment Projects</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="deposit.html">Deposit</a>
+        <a href="product.html">Product</a>
+        <a href="withdraw.html">Withdraw</a>
+        <a href="referrer.html">Referrer</a>
+    </nav>
+</header>
+<main>
+    <table>
+        <caption>Choose a Project to Invest</caption>
+        <thead>
+            <tr>
+                <th>Project Name</th>
+                <th>Minimum Deposit</th>
+                <th>Daily Interest</th>
+                <th>Total Interest (90 Days)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="projectTable">
+            <!-- JS will populate projects dynamically -->
+        </tbody>
+    </table>
+    <div id="projectMessage"></div>
+</main>
+<script src="js/script.js"></script>
+</body>
+</html>
